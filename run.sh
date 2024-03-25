@@ -10,7 +10,7 @@
 # run container
 docker run -it -e DISPLAY=$DISPLAY \
 	--net=host \
-	-v ~/.Xauthority:/home/test/.Xauthority \
+	-v ~/.Xauthority:/home/$(whoami)/.Xauthority \
 	-v /tmp/.X11-unix:/tmp/.X11-unix \
-	-v ./workspace:/home/test/workspace \
+	-v ./workspace:/home/$(whoami)/workspace \
 	co_test
