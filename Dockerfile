@@ -1,14 +1,18 @@
-# First Stage -> Clone and Compile RISC-V-GNU-Toolchain and Verilator
-FROM ubuntu:latest as stage_build_tools
-
+# Global ARG
 # RISC-V GNU Toolchain dependency
-ENV RISCV_GNU_DEP="autoconf automake autotools-dev curl python3 python3-pip \
+ARG RISCV_GNU_DEP="autoconf automake autotools-dev curl python3 python3-pip \
   libmpc-dev libmpfr-dev libgmp-dev gawk build-essential bison flex texinfo gperf \
   libtool patchutils bc zlib1g-dev libexpat-dev ninja-build git cmake libglib2.0-dev"
 # Verilator dependency
-ENV VERILATOR_DEP="git help2man perl python3 make autoconf g++ flex bison ccache \
+ARG VERILATOR_DEP="git help2man perl python3 make autoconf g++ flex bison ccache \
   libgoogle-perftools-dev numactl perl-doc"
-RUN apt-get update -qq && apt-get -yqq install ${RISCV_GNU_DEP} ${VERILATOR_DEP}
+
+# First Stage -> Clone and Compile RISC-V-GNU-Toolchain and Verilator
+FROM ubuntu:latest as stage_build_tools
+ARG RISCV_GNU_DEP
+ARG VERILATOR_DEP
+
+RUN apt-get update && apt-get -y install ${RISCV_GNU_DEP} ${VERILATOR_DEP}
 # Install RISC-V GNU Toolchain
 RUN git clone https://github.com/riscv/riscv-gnu-toolchain riscv-gnu && \
   cd riscv-gnu && \
@@ -25,6 +29,8 @@ RUN git clone https://github.com/verilator/verilator && \
 
 # Final Stage
 FROM ubuntu:latest as stage_final
+ARG RISCV_GNU_DEP
+ARG VERILATOR_DEP
 # RUN mkdir -p /opt/riscv && mkdir -p /opt/verilator
 COPY --from=stage_build_tools /riscv /opt/riscv
 COPY --from=stage_build_tools /opt/verilator /opt/verilator
@@ -42,7 +48,7 @@ RUN useradd -ms /bin/bash -u ${UID} ${USERNAME} && \
   echo "${USERNAME}:1234" | chpasswd
 
 # basic packages
-ENV BASIC="sudo git vim build-essential curl wget tar unzip make \
+ARG BASIC="sudo git vim build-essential curl wget tar unzip make \
   gtkwave libreadline-dev x11-utils x11-apps man-db python3 python3-pip"
 # Install necessary packages
 RUN apt-get update && \
