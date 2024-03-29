@@ -9,6 +9,7 @@
 # fi
 # run container
 docker run -it -e DISPLAY=$DISPLAY \
+	--rm=true \
 	--net=host \
 	-v ~/.Xauthority:/home/$(whoami)/.Xauthority \
 	-v /tmp/.X11-unix:/tmp/.X11-unix \

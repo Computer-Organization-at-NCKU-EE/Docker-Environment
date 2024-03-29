@@ -1,14 +1,12 @@
-# Global ARG
-# RISC-V GNU Toolchain dependency
+# Global ARGs
 ARG RISCV_GNU_DEP="autoconf automake autotools-dev curl python3 python3-pip \
   libmpc-dev libmpfr-dev libgmp-dev gawk build-essential bison flex texinfo gperf \
   libtool patchutils bc zlib1g-dev libexpat-dev ninja-build git cmake libglib2.0-dev"
-# Verilator dependency
 ARG VERILATOR_DEP="git help2man perl python3 make autoconf g++ flex bison ccache \
   libgoogle-perftools-dev numactl perl-doc"
 
 # First Stage -> Clone and Compile RISC-V-GNU-Toolchain and Verilator
-FROM ubuntu:latest as stage_build_tools
+FROM ubuntu:latest as Stage_Build_Tools
 ARG RISCV_GNU_DEP
 ARG VERILATOR_DEP
 
@@ -28,12 +26,12 @@ RUN git clone https://github.com/verilator/verilator && \
   make install
 
 # Final Stage
-FROM ubuntu:latest as stage_final
+FROM ubuntu:latest as Stage_Final
 ARG RISCV_GNU_DEP
 ARG VERILATOR_DEP
-# RUN mkdir -p /opt/riscv && mkdir -p /opt/verilator
-COPY --from=stage_build_tools /riscv /opt/riscv
-COPY --from=stage_build_tools /opt/verilator /opt/verilator
+# copy tools built in last stage to final stage
+COPY --from=Stage_Build_Tools /riscv /opt/riscv
+COPY --from=Stage_Build_Tools /opt/verilator /opt/verilator
 # # set PATH to include RISC-V GNU Toolchain and Verilator
 ENV PATH="/opt/riscv/bin:$PATH"
 ENV PATH="/opt/verilator/bin:$PATH"
@@ -41,14 +39,14 @@ ENV PATH="/opt/verilator/bin:$PATH"
 # set time zone
 ENV TZ="Asia/Taipei"
 RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
-# setup current user (argument USERNAME is passed when buiding the image)
+# set current user (argument USERNAME, UID and GID is passed when buiding the image)
 ARG USERNAME UID GID
 RUN useradd -ms /bin/bash -u ${UID} ${USERNAME} && \
   usermod -aG sudo ${USERNAME} && \
   echo "${USERNAME}:1234" | chpasswd
 
 # basic packages
-ARG BASIC="sudo git vim build-essential curl wget tar unzip make \
+ARG BASIC="zsh sudo git vim build-essential curl wget tar unzip make \
   gtkwave libreadline-dev x11-utils x11-apps man-db python3 python3-pip"
 # Install necessary packages
 RUN apt-get update && \
@@ -66,4 +64,4 @@ VOLUME /home/${USERNAME}/workspace
 # Start bash shell when starting the container
 USER ${USERNAME}
 WORKDIR /home/${USERNAME}/workspace
-CMD ["/bin/bash"]
+CMD ["/bin/zsh"]
