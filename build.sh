@@ -1,11 +1,8 @@
 #!/usr/bin/bash
 
 # Build the Docker image passing the username as argument
-mkdir workspace
-docker build --build-arg USERNAME=$(whoami) \
-	--build-arg UID=$(id -u) \
-	--build-arg GID=$(id -g) \
-	-t co_test .
+mkdir -p workspace
+docker build -t co2024_docker .
 
 # Check if the Docker build was successful
 if [ $? -eq 0 ]; then

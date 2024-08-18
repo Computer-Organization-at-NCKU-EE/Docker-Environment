@@ -11,7 +11,7 @@
 docker run -it -e DISPLAY=$DISPLAY \
 	--rm=true \
 	--net=host \
-	-v ~/.Xauthority:/home/$(whoami)/.Xauthority \
+	-v ~/.Xauthority:/home/co2024/.Xauthority \
 	-v /tmp/.X11-unix:/tmp/.X11-unix \
-	-v ./workspace:/home/$(whoami)/workspace \
-	co_test
+	-v ./workspace:/home/co2024/workspace \
+	co2024_docker
