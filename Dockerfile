@@ -3,7 +3,7 @@ FROM ubuntu:22.04
 
 # ARGs
 ARG BASIC="zsh sudo git vim build-essential curl wget tar unzip make \
-  gtkwave libreadline-dev x11-utils x11-apps man-db python3 python3-pip clangd-12 software-properties-common"
+  gtkwave libreadline-dev x11-utils x11-apps man-db python3 python3-pip clangd-12 clang-format software-properties-common"
 ARG RISCV_GNU_DEP="autoconf automake autotools-dev curl python3 python3-pip \
   libmpc-dev libmpfr-dev libgmp-dev gawk build-essential bison flex texinfo gperf \
   libtool patchutils bc zlib1g-dev libexpat-dev ninja-build git cmake libglib2.0-dev"
@@ -42,6 +42,10 @@ RUN wget https://github.com/chipsalliance/verible/releases/download/v0.0-3752-g8
     wget https://github.com/vivekmalneedi/veridian/releases/download/nightly/veridian-ubuntu-22.04.tar.gz && \
     tar zxvf veridian-ubuntu-22.04.tar.gz && \
     mv veridian /usr/local/bin && rm veridian-ubuntu-22.04.tar.gz
+# Install Zellij (like TMux)
+RUN wget https://github.com/zellij-org/zellij/releases/download/v0.40.1/zellij-x86_64-unknown-linux-musl.tar.gz && \
+    tar xvf zellij*.tar.gz && mv zellij /usr/local/bin && \
+    rm zellij*.tar.gz
     
 
 # # set PATH to include RISC-V GNU Toolchain and Verilator

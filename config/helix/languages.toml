@@ -1,0 +1,14 @@
+[language-server.clangd]
+command = "clangd-12"
+
+# C/C++
+[[language]]
+name = "c"
+auto-format = true
+formatter = { command = "clang-format", args  = ["-style=file"] }
+indent = { tab-width = 2, unit = "  " }
+[[language]]
+name = "cpp"
+auto-format = true
+formatter = { command = "clang-format", args  = ["-style=file"] }
+indent = { tab-width = 2, unit = "  " }

@@ -16,4 +16,4 @@ docker run -it -e DISPLAY=$DISPLAY \
 	-v ./workspace:/home/co2024/workspace \
     -v ./zshrc.zsh-example:/home/co2024/.zshrc \
     -v ./config:/home/co2024/.config \
-	co2024_docker
+    co2024_docker
