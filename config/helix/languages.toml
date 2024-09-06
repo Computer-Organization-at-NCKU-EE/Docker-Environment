@@ -1,14 +1,23 @@
 [language-server.clangd]
-command = "clangd-12"
+command = "clangd-18"
+[language-server.veridian]
+command = "veridian"
 
 # C/C++
 [[language]]
 name = "c"
 auto-format = true
 formatter = { command = "clang-format", args  = ["-style=file"] }
-indent = { tab-width = 2, unit = "  " }
+indent = { tab-width = 4, unit = "    " }
 [[language]]
 name = "cpp"
 auto-format = true
 formatter = { command = "clang-format", args  = ["-style=file"] }
-indent = { tab-width = 2, unit = "  " }
+indent = { tab-width = 4, unit = "    " }
+[[language]]
+name = "verilog"
+scope = "source.verilog"
+formatter = { command = "verible-verilog-format", args = ["--column_limit=100", "--indentation_spaces=4", "-"] }
+auto-format = true
+indent = { tab-width = 4, unit = "    " }
+language-servers = [ "veridian" ]
