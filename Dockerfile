@@ -21,21 +21,21 @@ RUN yes | unminimize && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
 # Install RISC-V GNU Toolchain
 RUN ln -s /usr/bin/python3 /usr/bin/python && \
-  git clone https://github.com/riscv/riscv-gnu-toolchain /opt/riscv && \
-  cd /opt/riscv && \
-  # ./configure --prefix=/opt/riscv-gnu-toolchain --disable-gdb --with-multilib-generator="rv64i-lp64--;rv64im-lp64--" &&\
-  ./configure --prefix=/opt/riscv-gnu-toolchain --disable-gdb --disable-multilib --with-arch=rv64i --with-abi=lp64 &&\
-  make -j `nproc` && \
-  rm -rf /opt/riscv
+    git clone https://github.com/riscv/riscv-gnu-toolchain /opt/riscv && \
+    cd /opt/riscv && \
+    # ./configure --prefix=/opt/riscv-gnu-toolchain --disable-gdb --with-multilib-generator="rv64i-lp64--;rv64im-lp64--" &&\
+    ./configure --prefix=/opt/riscv-gnu-toolchain --disable-gdb --disable-multilib --with-arch=rv64i --with-abi=lp64 &&\
+    make -j `nproc` && \
+    rm -rf /opt/riscv
 # Install Verilator
 RUN git clone https://github.com/verilator/verilator /opt/_verilator && \
-  cd /opt/_verilator && \
-  git checkout stable && \
-  autoconf && \
-  ./configure --prefix=/opt/verilator && \
-  make -j `nproc` && \
-  make install && \
-  rm -rf /opt/_verilator
+    cd /opt/_verilator && \
+    git checkout stable && \
+    autoconf && \
+    ./configure --prefix=/opt/verilator && \
+    make -j `nproc` && \
+    make install && \
+    rm -rf /opt/_verilator
 # Install verible and veridian LSP for SystemVerilog
 RUN wget https://github.com/chipsalliance/verible/releases/download/v0.0-3752-g8b64887e/verible-v0.0-3752-g8b64887e-linux-static-x86_64.tar.gz && \
     tar zxvf verible-v0.0-3752-g8b64887e-linux-static-x86_64.tar.gz && \
@@ -55,9 +55,9 @@ ENV PATH="/opt/verible/bin:$PATH"
 
 # set current user 
 RUN groupadd -g 1234 co2024 && \ 
-  useradd -ms /bin/bash -u 1234 -g 1234 co2024 && \
-  usermod -aG sudo co2024 && \
-  echo "co2024:1234" | chpasswd
+    useradd -ms /bin/bash -u 1234 -g 1234 co2024 && \
+    usermod -aG sudo co2024 && \
+    echo "co2024:1234" | chpasswd
 # setup z shell and oh-my-zsh
 ENV ZSH_CUSTOM=/home/co2024/.oh-my-zsh/custom
 RUN export ZSH=/home/co2024/.oh-my-zsh && \
@@ -73,7 +73,7 @@ ENV PATH="/opt/cloc-2.00:$PATH"
 
 # creat work directory, set user to co2024 instead of root and start z-shell when container is up
 RUN mkdir /home/co2024/workspace && \
-  chown -R 1234:1234 /home/co2024/workspace
+    chown -R 1234:1234 /home/co2024/workspace
 VOLUME /home/co2024/workspace
 USER co2024
 WORKDIR /home/co2024/workspace
