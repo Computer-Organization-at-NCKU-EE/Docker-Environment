@@ -1,5 +1,5 @@
 [language-server.clangd]
-command = "clangd-18"
+command = "clangd"
 [language-server.veridian]
 command = "veridian"
 

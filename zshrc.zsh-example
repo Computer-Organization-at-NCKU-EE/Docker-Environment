@@ -102,7 +102,11 @@ source $ZSH/oh-my-zsh.sh
 # Example aliases
 # alias zshconfig="mate ~/.zshrc"
 # alias ohmyzsh="mate ~/.oh-my-zsh"
-alias ls=lsd
 alias find=fdfind
 alias cat=batcat
 alias ack=ag
+
+export PATH=/opt/riscv-gnu-toolchain/bin:$PATH
+export PATH=/opt/verilator/bin:$PATH
+export PATH=/opt/verible/bin:$PATH
+export PATH=/opt/cloc-2.00:$PATH
