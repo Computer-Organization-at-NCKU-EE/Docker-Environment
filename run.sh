@@ -8,14 +8,13 @@
 # 	exit 1
 # fi
 # run container
-docker run -it -e DISPLAY=$DISPLAY \
+sudo docker run -it -e DISPLAY=$DISPLAY \
     --rm=true \
     --net=host \
-    -v ~/.gitconfig:/home/co2024/.gitconfig \
-    -v ~/.ssh:/home/co2024/.ssh \
-    -v ~/.Xauthority:/home/co2024/.Xauthority \
-    -v /tmp/.X11-unix:/tmp/.X11-unix \
-    -v co2024_volume:/home/co2024/workspace \
+    -e HOST_UID=$(id -u) -e HOST_GID=$(id -g) \
+    -v ~/.ssh:/home/co2024/.ssh:Z \
+    -v /tmp/.X11-unix:/tmp/.X11-unix:Z \
+    -v ./workspace:/home/co2024/workspace \
     -v ./zshrc.zsh-example:/home/co2024/.zshrc \
     -v ./config:/home/co2024/.config \
     registry.course.aislab.ee.ncku.edu.tw/113-1/docker-env/co2024-docker:latest

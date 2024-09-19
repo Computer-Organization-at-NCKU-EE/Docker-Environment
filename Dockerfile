@@ -1,4 +1,3 @@
-# use ubuntu:24.04 as base image
 FROM ubuntu:24.04
 
 # ARGs
@@ -14,8 +13,8 @@ ARG VERILATOR_DEP="git help2man perl python3 make autoconf g++ flex bison ccache
 # Basic setup (including helix editor)
 ENV TZ="Asia/Taipei"
 RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
-RUN yes | unminimize && \
-    apt-get update && \
+# RUN yes | unminimize && \
+RUN apt-get update && \
     apt-get -y install ${BASIC} ${RISCV_GNU_DEP} ${VERILATOR_DEP} && \
     apt-add-repository ppa:maveonair/helix-editor && apt-get update && apt-get install -y helix && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
@@ -74,7 +73,9 @@ ENV PATH="/opt/cloc-2.00:$PATH"
 # creat work directory, set user to co2024 instead of root and start z-shell when container is up
 RUN mkdir /home/co2024/workspace && \
     chown -R 1234:1234 /home/co2024/workspace
+USER root
 VOLUME /home/co2024/workspace
-USER co2024
 WORKDIR /home/co2024/workspace
-CMD ["/bin/zsh"]
+
+COPY entrypoint.sh /usr/local/bin/entrypoint.sh
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
