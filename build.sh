@@ -1,7 +1,7 @@
 #!/usr/bin/bash
 
 # build the image
-docker build -t co2024_docker .
+docker build -t registry.course.aislab.ee.ncku.edu.tw/113-1/docker-env/co2024-docker .
 
 # Check if the Docker build was successful
 if [ $? -eq 0 ]; then
