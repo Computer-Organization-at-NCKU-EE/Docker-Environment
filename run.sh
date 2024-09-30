@@ -1,4 +1,5 @@
 #!/usr/bin/bash
+# Please change line 1 to `!/bin/bash` if you are using MacOS
 
 # Prompt the user for the desired username
 # read -p "Enter the desired username: " U_NAME
