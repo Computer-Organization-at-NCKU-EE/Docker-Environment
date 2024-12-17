@@ -1,4 +1,4 @@
-#!/usr/bin/bash
+#!/bin/bash
 # Please change line 1 to `!/bin/bash` if you are using MacOS
 
 # Prompt the user for the desired username
@@ -9,9 +9,10 @@
 # 	exit 1
 # fi
 # run container
-sudo docker run -it -e DISPLAY=$DISPLAY\
+sudo docker run -it -e DISPLAY=docker.for.mac.host.internal:0\
     --rm=true\
     --net=host\
+    --platform linux/amd64\
     -e HOST_UID=$(id -u) -e HOST_GID=$(id -g)\
     -v ~/.ssh:/home/co2024/.ssh\
     -v ~/.gitconfig:/home/co2024/.gitconfig\
