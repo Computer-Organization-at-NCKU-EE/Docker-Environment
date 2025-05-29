@@ -1,32 +1,34 @@
-FROM ubuntu:22.04
+FROM ubuntu:24.10
 
 # ARGs
-ARG BASIC="zsh sudo git vim build-essential curl wget tar unzip make \
+ARG BASIC="fish sudo git vim build-essential curl wget tar unzip make \
   gtkwave libreadline-dev x11-utils x11-apps man-db python3 python3-pip \
-  clangd clang-format software-properties-common valgrind"
+  clangd clang-format software-properties-common valgrind unminimize"
 ARG RISCV_GNU_DEP="autoconf automake autotools-dev curl python3 python3-pip \
   libmpc-dev libmpfr-dev libgmp-dev gawk build-essential bison flex texinfo gperf \
   libtool patchutils bc zlib1g-dev libexpat-dev ninja-build git cmake libglib2.0-dev"
 ARG VERILATOR_DEP="git help2man perl python3 make autoconf g++ flex bison ccache \
   libgoogle-perftools-dev numactl perl-doc"
 
-# Basic setup (including helix editor)
+# basic setup (including helix editor)
 ENV TZ="Asia/Taipei"
 RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
-RUN yes | unminimize && \
-    apt-get update && \
-    apt-get -y install ${BASIC} ${RISCV_GNU_DEP} ${VERILATOR_DEP} && \
+RUN apt-get update && \
+    apt-get install -y ${BASIC} && \
+    yes | unminimize && \
+    apt-get -y install ${RISCV_GNU_DEP} ${VERILATOR_DEP} && \
     apt-add-repository ppa:maveonair/helix-editor && apt-get update && apt-get install -y helix && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
-# Install RISC-V GNU Toolchain
+
+# install risc-v gnu toolchain
 RUN ln -s /usr/bin/python3 /usr/bin/python && \
     git clone https://github.com/riscv/riscv-gnu-toolchain /opt/riscv && \
     cd /opt/riscv && \
-    # ./configure --prefix=/opt/riscv-gnu-toolchain --disable-gdb --with-multilib-generator="rv64i-lp64--;rv64im-lp64--" &&\
-    ./configure --prefix=/opt/riscv-gnu-toolchain --disable-gdb --disable-multilib --with-arch=rv64i --with-abi=lp64 &&\
+    ./configure --prefix=/opt/riscv-gnu-toolchain --disable-gdb --disable-multilib --with-arch=rv32im --with-abi=ilp32 &&\
     make -j $(nproc) && \
     rm -rf /opt/riscv
-# Install Verilator
+
+# install verilator
 RUN git clone https://github.com/verilator/verilator /opt/_verilator && \
     cd /opt/_verilator && \
     git checkout stable && \
@@ -35,46 +37,54 @@ RUN git clone https://github.com/verilator/verilator /opt/_verilator && \
     make -j $(nproc) && \
     make install && \
     rm -rf /opt/_verilator
-# Install verible and veridian LSP for SystemVerilog
-RUN wget https://github.com/chipsalliance/verible/releases/download/v0.0-3752-g8b64887e/verible-v0.0-3752-g8b64887e-linux-static-x86_64.tar.gz && \
-    tar zxvf verible-v0.0-3752-g8b64887e-linux-static-x86_64.tar.gz && \
-    mv verible-v0.0-3752-g8b64887e /opt/verible && chmod -R 755 /opt/verible && rm -rf verible-v0.0-3752-g8b64887e-linux-static-x86_64.tar.gz && \
-    wget https://github.com/vivekmalneedi/veridian/releases/download/nightly/veridian-ubuntu-22.04.tar.gz && \
-    tar zxvf veridian-ubuntu-22.04.tar.gz && \
-    mv veridian /usr/local/bin && rm veridian-ubuntu-22.04.tar.gz
-# Install Zellij (like TMux)
+
+# install verible and veridian lsp for systemverilog
+# RUN wget https://github.com/chipsalliance/verible/releases/download/v0.0-3752-g8b64887e/verible-v0.0-3752-g8b64887e-linux-static-x86_64.tar.gz && \
+#     tar zxvf verible-v0.0-3752-g8b64887e-linux-static-x86_64.tar.gz && \
+#     mv verible-v0.0-3752-g8b64887e /opt/verible && chmod -r 755 /opt/verible && rm -rf verible-v0.0-3752-g8b64887e-linux-static-x86_64.tar.gz && \
+#     wget https://github.com/vivekmalneedi/veridian/releases/download/nightly/veridian-ubuntu-22.04.tar.gz && \
+#     tar zxvf veridian-ubuntu-22.04.tar.gz && \
+#     mv veridian /usr/local/bin && rm veridian-ubuntu-22.04.tar.gz
+
+# install zellij (like tmux)
 RUN wget https://github.com/zellij-org/zellij/releases/download/v0.40.1/zellij-x86_64-unknown-linux-musl.tar.gz && \
     tar xvf zellij*.tar.gz && mv zellij /usr/local/bin && \
     rm zellij*.tar.gz
 
-# setup binary search path
+# setup binary search PATH
 ENV PATH="/opt/riscv-gnu-toolchain/bin:$PATH"
 ENV PATH="/opt/verilator/bin:$PATH"
 ENV PATH="/opt/verible/bin:$PATH"
 
-# set current user 
-RUN groupadd -g 1234 co2024 && \ 
-    useradd -ms /bin/bash -u 1234 -g 1234 co2024 && \
-    usermod -aG sudo co2024 && \
-    echo "co2024:1234" | chpasswd
-# setup z shell and oh-my-zsh
-ENV ZSH_CUSTOM=/home/co2024/.oh-my-zsh/custom
-RUN export ZSH=/home/co2024/.oh-my-zsh && \
-    echo "y" | sh -c "$(wget https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh -O -)" && \
-    git clone https://github.com/zsh-users/zsh-autosuggestions ${ZSH_CUSTOM}/plugins/zsh-autosuggestions && \
-    git clone https://github.com/zsh-users/zsh-syntax-highlighting.git ${ZSH_CUSTOM}/plugins/zsh-syntax-highlighting
 # install useful tools for command-line
 RUN apt-get update && apt-get install -y fzf bat fd-find silversearcher-ag && apt-get clean && apt-get autoclean && \
-    wget https://github.com/AlDanial/cloc/releases/download/v2.00/cloc-2.00.tar.gz && tar zxvf cloc*.tar.gz -C /opt && rm -rf cloc*.tar.gz && \
-    wget https://github.com/jesseduffield/lazygit/releases/download/v0.43.1/lazygit_0.43.1_Linux_x86_64.tar.gz && tar zxvf lazygit*.tar.gz -C /opt && \
-    tar zxvf lazygit*.tar.gz && mv lazygit /usr/local/bin && cd /opt && rm LICENSE README.md lazygit*
+    wget https://github.com/AlDanial/cloc/releases/download/v2.04/cloc-2.04.tar.gz && tar zxvf cloc*.tar.gz -C /opt && rm -rf cloc*.tar.gz && \
+    wget https://github.com/jesseduffield/lazygit/releases/download/v0.43.1/lazygit_0.43.1_linux_x86_64.tar.gz && tar zxvf lazygit*.tar.gz -C /opt && \
+    tar zxvf lazygit*.tar.gz && mv lazygit /usr/local/bin && cd /opt && rm lazygit*
 ENV PATH="/opt/cloc-2.00:$PATH"
 
-# creat work directory, set user to co2024 instead of root and start z-shell when container is up
-RUN mkdir /home/co2024/workspace
-USER root
-VOLUME /home/co2024/workspace
-WORKDIR /home/co2024/workspace
-# copy and specify the entrypoint shell script
-COPY entrypoint.sh /usr/local/bin/entrypoint.sh
-ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
+# change password of built-in ubuntu user
+RUN echo "ubuntu:1234" | chpasswd
+
+# create "workspace" directory
+RUN mkdir /home/ubuntu/workspace && \
+    chown -R ubuntu:ubuntu /home/ubuntu/workspace
+
+# mark /home/ubuntu/workspace as mount point
+VOLUME /home/ubuntu/workspace
+
+# specify work-dir and user
+USER ubuntu
+WORKDIR /home/ubuntu/workspace
+
+# Install Rust Toolchain via rustup
+RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y; \
+    . "$HOME/.cargo/env"; \
+    source "$HOME/.cargo/env.fish"; \
+    rustup target add riscv32im-unknown-none-elf; \
+    rustup component add llvm-tools; \
+    cargo install cargo-binutils
+    
+# set container's entrypoint as a infinite process
+ENTRYPOINT ["tail"]
+CMD ["-f","/dev/null"]
