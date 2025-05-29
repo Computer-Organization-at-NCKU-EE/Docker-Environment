@@ -78,13 +78,14 @@ VOLUME /home/ubuntu/workspace
 USER ubuntu
 WORKDIR /home/ubuntu/workspace
 
-# Install Rust Toolchain via rustup
+# Install Rust Toolchain via rustup (includes rust-analyzer as LSP)
 RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y; \
     . "$HOME/.cargo/env"; \
     source "$HOME/.cargo/env.fish"; \
     rustup target add riscv32im-unknown-none-elf; \
     rustup component add llvm-tools; \
-    cargo install cargo-binutils
+    cargo install cargo-binutils ; \
+    rustup component add rust-analyzer
     
 # set container's entrypoint as a infinite process
 ENTRYPOINT ["tail"]
