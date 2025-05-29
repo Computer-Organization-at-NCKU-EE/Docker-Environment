@@ -13,7 +13,8 @@ ARG VERILATOR_DEP="git help2man perl python3 make autoconf g++ flex bison ccache
 # basic setup (including helix editor)
 ENV TZ="Asia/Taipei"
 RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
-RUN apt-get update && \
+RUN sed -i "s/archive.ubuntu.com/mirror.twds.com.tw/g" /etc/apt/sources.list.d/ubuntu.sources && \
+    apt-get update && \
     apt-get install -y ${BASIC} && \
     yes | unminimize && \
     apt-get -y install ${RISCV_GNU_DEP} ${VERILATOR_DEP} && \
