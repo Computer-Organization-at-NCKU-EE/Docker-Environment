@@ -7,8 +7,11 @@ if [ -z "$1" ] || [ $# -ne 1 ]; then
 fi
 
 # Assign the argument to a variable
-CONTAINER_NAME="$1"
-IMAGE_NAME=${CONTAINER_NAME}-dev-environment:latest
+# Use the date of building time as the image tag
+CONTAINER_NAME_PREFIX="$1"
+CONTAINER_NAME=${CONTAINER_NAME_PREFIX}-dev-container
+IMAGE_NAME=${CONTAINER_NAME_PREFIX}-dev-image:$(date +"%Y%m%d")
+
 
 # check if the image exists, and create it if not
 if ! docker image inspect "$IMAGE_NAME" >/dev/null 2>&1; then
@@ -27,30 +30,30 @@ if ! docker image inspect "$IMAGE_NAME" >/dev/null 2>&1; then
     fi
 fi
 
-# Check if the 'workspace' and 'config' directories exists, create it if not
-# if [ ! -d "workspace" ]; then
-    # echo "Creating 'workspace' directory..."
-    # mkdir workspace
-# fi
-
-# create "attach.sh" script for attaching to detached container
-printf "#!/bin/bash\ndocker exec -it ${CONTAINER_NAME}-dev-container /usr/bin/fish" > attach.sh
-chmod +x attach.sh
-
 # create docker volume
-VOLUME_NAME="${CONTAINER_NAME}-workspace-volume"
+VOLUME_NAME="${CONTAINER_NAME_PREFIX}-workspace-volume"
 if ! docker volume inspect "$VOLUME_NAME" > /dev/null 2>&1; then
     echo "Creating docker volume..."
-    docker volume create ${CONTAINER_NAME}-workspace-volume
+    docker volume create ${CONTAINER_NAME_PREFIX}-workspace-volume
 else
     echo "Volume $VOLUME_NAME already exists."
 fi
 
-# Run the Docker container
-docker run -d --net=host \
-    --platform linux/amd64 \
-    --env DISPLAY=$DISPLAY \
-    --volume /tmp/.X11-unix:/tmp/.X11-unix \
-    --volume ${VOLUME_NAME}:/home/ubuntu/workspace \
-    --name "${CONTAINER_NAME}-dev-container" \
-    "${CONTAINER_NAME}-dev-environment:latest"
+# create "attach.sh" script for attaching to detached container
+cat << EOF > attach.sh
+if docker ps --filter "name=${CONTAINER_NAME}" --filter "status=running" | grep -G "${CONTAINER_NAME}" >> /dev/null; then
+    docker exec -it ${CONTAINER_NAME_PREFIX}-dev-container /usr/bin/fish
+elif docker ps -a --filter "name=${CONTAINER_NAME}" --filter "status=exited" | grep -G "${CONTAINER_NAME}" >> /dev/null; then
+    docker start ${CONTAINER_NAME}; docker exec -it ${CONTAINER_NAME} /usr/bin/fish
+else
+    docker run -d --net=host \\
+        --platform=linux/amd64 \\
+        --env=DISPLAY=${DISPLAY} \\
+        --volume=/tmp/.X11-unix:/tmp/.X11-unix \\
+        --volume=${VOLUME_NAME}:/home/ubuntu/workspace \\
+        --name ${CONTAINER_NAME} \\
+        ${IMAGE_NAME}
+    docker exec -it ${CONTAINER_NAME} /usr/bin/fish
+fi
+EOF
+chmod +x attach.sh
