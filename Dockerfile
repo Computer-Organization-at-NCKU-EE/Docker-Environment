@@ -3,7 +3,7 @@ FROM ubuntu:24.10
 # ARGs
 ARG BASIC="fish sudo git vim build-essential curl wget tar unzip make \
   gtkwave libreadline-dev x11-utils x11-apps man-db python3 python3-pip \
-  clangd clang-format software-properties-common valgrind unminimize"
+  clangd clang-format software-properties-common valgrind unminimize feh sxiv"
 ARG RISCV_GNU_DEP="autoconf automake autotools-dev curl python3 python3-pip \
   libmpc-dev libmpfr-dev libgmp-dev gawk build-essential bison flex texinfo gperf \
   libtool patchutils bc zlib1g-dev libexpat-dev ninja-build git cmake libglib2.0-dev"
