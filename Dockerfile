@@ -1,4 +1,4 @@
-FROM ubuntu:24.10
+FROM ubuntu:24.04
 
 # ARGs
 ARG BASIC="fish sudo git vim build-essential curl wget tar unzip make \
@@ -69,6 +69,13 @@ RUN apt-get update && apt-get install -y fzf bat fd-find silversearcher-ag && ap
     wget https://github.com/jesseduffield/lazygit/releases/download/v0.43.1/lazygit_0.43.1_linux_x86_64.tar.gz && tar zxvf lazygit*.tar.gz -C /opt && \
     tar zxvf lazygit*.tar.gz && mv lazygit /usr/local/bin && cd /opt && rm lazygit*
 ENV PATH="/opt/cloc-2.00:$PATH"
+
+# Install Bluespec System Verilog Compiler (bsc)
+RUN wget https://github.com/B-Lang-org/bsc/releases/download/2025.01.1/bsc-2025.01.1-ubuntu-24.04.tar.gz; \
+    mkdir /opt/bluespec; \
+    tar zxvf bsc-2025.01.1-ubuntu-24.04.tar.gz -C /opt/bluespec --strip-components=1; \
+    rm bsc-2025.01.1-ubuntu-24.04.tar.gz
+ENV PATH=/opt/bluespec/bin:$PATH
 
 # change password of built-in ubuntu user
 RUN echo "ubuntu:1234" | chpasswd
