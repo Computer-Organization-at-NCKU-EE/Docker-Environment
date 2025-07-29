@@ -10,6 +10,7 @@ ARG RISCV_GNU_DEP="autoconf automake autotools-dev curl python3 python3-pip \
 ARG VERILATOR_DEP="git help2man perl python3 make autoconf g++ flex bison ccache \
   libgoogle-perftools-dev numactl perl-doc"
 ARG RUST_PLOTTERS_DEP="pkg-config libfreetype6-dev libfontconfig1-dev"
+ARG SAIL_DEP="opam build-essential libgmp-dev z3 pkg-config"
 
 # basic setup (including helix editor)
 ENV TZ="Asia/Taipei"
@@ -23,7 +24,7 @@ RUN sed -i "s/archive.ubuntu.com/mirror.twds.com.tw/g" /etc/apt/sources.list.d/u
     apt-get update && \
     apt-get install -y ${BASIC} && \
     yes | unminimize && \
-    apt-get -y install ${RISCV_GNU_DEP} ${VERILATOR_DEP} ${RUST_PLOTTERS_DEP} && \
+    apt-get -y install ${RISCV_GNU_DEP} ${VERILATOR_DEP} ${RUST_PLOTTERS_DEP} ${SAIL_DEP} && \
     apt-add-repository ppa:maveonair/helix-editor && apt-get update && apt-get install -y helix && \
     apt-get clean && rm -rf /var/lib/apt/lists/*
 
@@ -99,7 +100,12 @@ RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y; \
     rustup component add llvm-tools; \
     cargo install cargo-binutils; \
     rustup component add rust-analyzer
-    
+
+# Isntall "Sail" ISA specification language
+RUN opam init --disable-sandboxing && \
+    opam switch create 5.1.0 && eval $(opam config env) && \
+    opam install -y sail    
+
 # set container's entrypoint as a infinite process
 ENTRYPOINT ["tail"]
 CMD ["-f","/dev/null"]
