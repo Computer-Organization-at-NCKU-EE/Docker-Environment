@@ -103,8 +103,10 @@ RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y; \
 
 # Isntall "Sail" ISA specification language
 RUN opam init --disable-sandboxing && \
-    opam switch create 5.1.0 && eval $(opam config env) && \
+    opam switch create 5.1.0 && \
+    eval $(opam config env) && eval $(opam env) \
     opam install -y sail    
+ENV PATH=/home/ubuntu/.opam/5.1.0/bin:$PATH
 
 # set container's entrypoint as a infinite process
 ENTRYPOINT ["tail"]
