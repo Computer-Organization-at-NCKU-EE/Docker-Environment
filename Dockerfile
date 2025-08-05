@@ -1,50 +1,58 @@
-FROM ubuntu:24.04
-
-# ARGs
-ARG BASIC="fish sudo git vim build-essential curl wget tar unzip make \
-  gtkwave libreadline-dev x11-utils x11-apps man-db python3 python3-pip \
-  clangd clang-format software-properties-common valgrind unminimize feh sxiv"
-ARG RISCV_GNU_DEP="autoconf automake autotools-dev curl python3 python3-pip \
-  libmpc-dev libmpfr-dev libgmp-dev gawk build-essential bison flex texinfo gperf \
-  libtool patchutils bc zlib1g-dev libexpat-dev ninja-build git cmake libglib2.0-dev"
-ARG VERILATOR_DEP="git help2man perl python3 make autoconf g++ flex bison ccache \
-  libgoogle-perftools-dev numactl perl-doc"
-ARG RUST_PLOTTERS_DEP="pkg-config libfreetype6-dev libfontconfig1-dev"
-ARG SAIL_DEP="opam build-essential libgmp-dev z3 pkg-config"
-
-# basic setup (including helix editor)
+# stage: baes-image
+FROM ubuntu:24.04 as baes-image
+# setup timezone and change apt download source URL
 ENV TZ="Asia/Taipei"
 RUN apt-get update \
     && apt-get install --no-install-recommends tzdata \
     && ln -snf /usr/share/zoneinfo/$TZ /etc/localtime \
     && echo $TZ > /etc/timezone \
-    && dpkg-reconfigure -f noninteractive tzdata
-# install basic and necessary packages
-RUN sed -i "s/archive.ubuntu.com/mirror.twds.com.tw/g" /etc/apt/sources.list.d/ubuntu.sources && \
-    apt-get update && \
-    apt-get install -y ${BASIC} && \
-    yes | unminimize && \
-    apt-get -y install ${RISCV_GNU_DEP} ${VERILATOR_DEP} ${RUST_PLOTTERS_DEP} ${SAIL_DEP} && \
-    apt-add-repository ppa:maveonair/helix-editor && apt-get update && apt-get install -y helix && \
-    apt-get clean && rm -rf /var/lib/apt/lists/*
+    && dpkg-reconfigure -f noninteractive tzdata \
+    && sed -i "s/archive.ubuntu.com/mirror.twds.com.tw/g" /etc/apt/sources.list.d/ubuntu.sources
 
-# install risc-v gnu toolchain
-RUN ln -s /usr/bin/python3 /usr/bin/python && \
-    git clone https://github.com/riscv/riscv-gnu-toolchain /opt/riscv && \
-    cd /opt/riscv && \
-    ./configure --prefix=/opt/riscv-gnu-toolchain --disable-gdb --disable-multilib --with-arch=rv32im --with-abi=ilp32 &&\
-    make -j $(nproc) && \
-    rm -rf /opt/riscv
+# stage: build-riscv
+FROM base-image as build-riscv
+ARG RISCV_GNU_DEP="autoconf automake autotools-dev curl python3 python3-pip \
+  libmpc-dev libmpfr-dev libgmp-dev gawk build-essential bison flex texinfo gperf \
+  libtool patchutils bc zlib1g-dev libexpat-dev ninja-build git cmake libglib2.0-dev"
+RUN apt-get update && apt-get install ${RISCV_GNU_DEP}
+RUN alias python="python3" \
+    && git clone https://github.com/riscv/riscv-gnu-toolchain \
+    && cd riscv-gnu-toolchain \
+    && ./configure --prefix=/opt/riscv-gnu-toolchain --disable-gdb --disable-multilib --with-arch=rv32im --with-abi=ilp32 \
+    && make -j $(nproc)
 
-# install verilator
-RUN git clone https://github.com/verilator/verilator /opt/_verilator && \
-    cd /opt/_verilator && \
-    git checkout stable && \
-    autoconf && \
-    ./configure --prefix=/opt/verilator && \
-    make -j $(nproc) && \
-    make install && \
-    rm -rf /opt/_verilator
+# stage: build-veriltor
+FROM base-image as build-verilator
+ARG VERILATOR_DEP="git help2man perl python3 make autoconf g++ flex bison ccache \
+  libgoogle-perftools-dev numactl perl-doc"
+RUN apt-get update && apt-get install ${VERILATOR_DEP} \
+    && git clone https://github.com/verilator/verilator /opt/_verilator \
+    && cd /opt/_verilator \
+    && git checkout stable \
+    && autoconf \
+    && ./configure --prefix=/opt/verilator \
+    && make -j $(nproc) && \
+    && make install
+
+# stage: build-sail
+FROM base-image as build-sail
+ARG SAIL_DEP="opam build-essential libgmp-dev z3 pkg-config"
+RUN apt-get update && apt-get install ${SAIL_DEP} \
+    && opam init --disable-sandboxing \
+    && opam switch create 5.1.0 \
+    && eval $(opam config env) && eval $(opam env) \
+    && opam install -y sail
+
+# stage: final
+FROM base-image as final
+ARG BASIC="fish sudo git vim build-essential curl wget tar unzip make \
+  gtkwave libreadline-dev x11-utils x11-apps man-db python3 python3-pip \
+  clangd clang-format software-properties-common valgrind unminimize feh sxiv"
+ARG RUST_PLOTTERS_DEP="pkg-config libfreetype6-dev libfontconfig1-dev"
+RUN apt-get update && apt-get install -y ${BASIC} \
+    && yes | unminimize \
+    && apt-add-repository ppa:maveonair/helix-editor && apt-get update && apt-get install -y helix \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
 
 # install verible and veridian lsp for systemverilog
 RUN wget https://github.com/chipsalliance/verible/releases/download/v0.0-4005-gfb69b42d/verible-v0.0-4005-gfb69b42d-linux-static-x86_64.tar.gz && \
@@ -102,10 +110,7 @@ RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y; \
     rustup component add rust-analyzer
 
 # Isntall "Sail" ISA specification language
-RUN opam init --disable-sandboxing && \
-    opam switch create 5.1.0 && \
-    eval $(opam config env) && eval $(opam env) \
-    opam install -y sail    
+RUN     
 ENV PATH=/home/ubuntu/.opam/5.1.0/bin:$PATH
 
 # Install pre-commit framework for Git pre-commit hooks
