@@ -108,6 +108,10 @@ RUN opam init --disable-sandboxing && \
     opam install -y sail    
 ENV PATH=/home/ubuntu/.opam/5.1.0/bin:$PATH
 
+# Install pre-commit framework for Git pre-commit hooks
+RUN pip install --user --break-system-package pre-commit
+ENV PATH=/home/ubuntu/.local/bin:$PATH
+
 # set container's entrypoint as a infinite process
 ENTRYPOINT ["tail"]
 CMD ["-f","/dev/null"]
