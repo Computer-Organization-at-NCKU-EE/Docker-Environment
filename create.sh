@@ -49,8 +49,8 @@ else
     docker run -d --net=host \\
         --platform=linux/amd64 \\
         --env=DISPLAY=${DISPLAY} \\
-        --volume=/tmp/.X11-unix:/tmp/.X11-unix \\
-        --volume=${VOLUME_NAME}:/home/ubuntu/workspace \\
+        --volume=/tmp/.X11-unix:/tmp/.X11-unix:rw \\
+        --volume=${VOLUME_NAME}:/home/ubuntu/workspace:rw \\
         --name ${CONTAINER_NAME} \\
         ${IMAGE_NAME}
     docker exec -it ${CONTAINER_NAME} /usr/bin/fish
