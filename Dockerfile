@@ -36,9 +36,9 @@ RUN apt-get update && apt-get install -y ${VERILATOR_DEP} \
 
 # stage: final
 FROM base-image AS final
-ARG BASIC="fish sudo git vim build-essential curl wget tar unzip make cmake \
-  gtkwave libreadline-dev x11-utils x11-apps man-db python3 python3-pip \
-  clangd clang-format software-properties-common valgrind unminimize feh sxiv"
+ARG BASIC="fish sudo git vim build-essential curl wget tar unzip make cmake ccache help2man \
+  gtkwave libreadline-dev x11-utils x11-apps man-db python3 python3-pip perl perl-doc \
+  clangd clang-format software-properties-common valgrind unminimize feh sxiv numactl"
 ARG RUST_PLOTTERS_DEP="pkg-config libfreetype6-dev libfontconfig1-dev"
 RUN apt-get update && apt-get install -y ${BASIC} \
     && yes | unminimize \
