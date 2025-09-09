@@ -10,7 +10,8 @@ fi
 # Use the date of building time as the image tag
 CONTAINER_NAME_PREFIX="$1"
 CONTAINER_NAME=${CONTAINER_NAME_PREFIX}-dev-container
-IMAGE_NAME=haouo/${CONTAINER_NAME_PREFIX}-dev-image:$(date +"%Y%m%d")
+# IMAGE_NAME=haouo/${CONTAINER_NAME_PREFIX}-dev-image:$(date +"%Y%m%d")
+IMAGE_NAME=ghcr.io/computer-organization-at-ncku-ee/co-docker-env:latest
 
 
 # check if the image exists, and create it if not
