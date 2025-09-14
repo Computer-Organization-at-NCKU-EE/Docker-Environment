@@ -42,6 +42,7 @@ fi
 
 # create "attach.sh" script for attaching to detached container
 cat << EOF > attach.sh
+xhost +
 if docker ps --filter "name=${CONTAINER_NAME}" --filter "status=running" | grep -G "${CONTAINER_NAME}" >> /dev/null; then
     docker exec -it ${CONTAINER_NAME_PREFIX}-dev-container /usr/bin/fish
 elif docker ps -a --filter "name=${CONTAINER_NAME}" --filter "status=exited" | grep -G "${CONTAINER_NAME}" >> /dev/null; then
@@ -49,7 +50,7 @@ elif docker ps -a --filter "name=${CONTAINER_NAME}" --filter "status=exited" | g
 else
     docker run -d --net=host \\
         --platform=linux/amd64 \\
-        --env=DISPLAY=${DISPLAY} \\
+        --env=DISPLAY=host.docker.internal:0 \\
         --volume=/tmp/.X11-unix:/tmp/.X11-unix:rw \\
         --volume=${VOLUME_NAME}:/home/ubuntu/workspace:rw \\
         --name ${CONTAINER_NAME} \\
