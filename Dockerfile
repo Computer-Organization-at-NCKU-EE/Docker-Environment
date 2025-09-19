@@ -1,13 +1,14 @@
 # stage: baes-image
 FROM ubuntu:24.04 AS base-image
+
 # setup timezone and change apt download source URL
 ENV TZ="Asia/Taipei"
-RUN apt-get update \
+RUN sed -i "s/ports.ubuntu.com/mirror.twds.com.tw/g" /etc/apt/sources.list.d/ubuntu.sources \
+    && apt-get update \
     && apt-get install -y --no-install-recommends tzdata \
     && ln -snf /usr/share/zoneinfo/$TZ /etc/localtime \
     && echo $TZ > /etc/timezone \
-    && dpkg-reconfigure -f noninteractive tzdata \
-    && sed -i "s/archive.ubuntu.com/mirror.twds.com.tw/g" /etc/apt/sources.list.d/ubuntu.sources
+    && dpkg-reconfigure -f noninteractive tzdata
 
 # stage: build-riscv
 FROM base-image AS build-riscv
@@ -49,20 +50,16 @@ RUN apt-get update && apt-get install -y ${BASIC} \
 COPY --from=build-riscv /opt/riscv-gnu-toolchain /opt/riscv-gnu-toolchain
 COPY --from=build-verilator /opt/verilator /opt/verilator
 
-# install verible and svls systemverilog LSP
-RUN wget https://github.com/chipsalliance/verible/releases/download/v0.0-4013-gba3dc371/verible-v0.0-4013-gba3dc371-linux-static-x86_64.tar.gz \
-    && tar zxvf verible-v0.0-4013-gba3dc371-linux-static-x86_64.tar.gz \
-    && mv verible-v0.0-4013-gba3dc371 /opt/verible && chmod 755 --recursive /opt/verible \
-    && rm -rf verible-v0.0-4013-gba3dc371-linux-static-x86_64.tar.gz \
-    # svls LSP
-    && wget https://github.com/dalance/svls/releases/download/v0.2.12/svls-v0.2.12-x86_64-lnx.zip \
-    && unzip svls-v0.2.12-x86_64-lnx.zip && mv svls /usr/local/bin \
-    && rm -rf svls-v0.2.12-x86_64-lnx.zip
+# install verible - a suite of SystemVerilog developer tools (build from source)
+RUN wget https://github.com/chipsalliance/verible/releases/download/v0.0-4023-gc1271a00/verible-v0.0-4023-gc1271a00-linux-static-arm64.tar.gz \
+    && tar zxvf verible-v0.0-4023-gc1271a00-linux-static-arm64.tar.gz \
+    && mv verible-v0.0-4023-gc1271a00 /opt/verible && chmod 755 --recursive /opt/verible \
+    && rm -rf verible-v0.0-4023-gc1271a00-linux-static-arm64.tar.gz
 
-# install zellij (like tmux)
-RUN wget https://github.com/zellij-org/zellij/releases/download/v0.40.1/zellij-x86_64-unknown-linux-musl.tar.gz && \
-    tar xvf zellij*.tar.gz && mv zellij /usr/local/bin && \
-    rm zellij*.tar.gz
+# install zellij (alternative to TMux)
+RUN wget https://github.com/zellij-org/zellij/releases/download/v0.43.1/zellij-no-web-aarch64-unknown-linux-musl.tar.gz \
+    && tar xvf zellij*.tar.gz && mv zellij /usr/local/bin \
+    && rm zellij*.tar.gz
 
 # setup binary search PATH
 ENV PATH="/opt/riscv-gnu-toolchain/bin:$PATH"
@@ -70,21 +67,15 @@ ENV PATH="/opt/verilator/bin:$PATH"
 ENV PATH="/opt/verible/bin:$PATH"
 
 # install useful tools for command-line
-RUN apt-get update && apt-get install -y fzf bat fd-find silversearcher-ag \
-    && apt-get clean && apt-get autoclean && rm -rf /var/lib/apt/lists/* \
-    && wget https://github.com/AlDanial/cloc/releases/download/v2.06/cloc-2.06.tar.gz \
-    && tar zxvf cloc*.tar.gz -C /opt && rm -rf cloc*.tar.gz \
-    && wget https://github.com/jesseduffield/lazygit/releases/download/v0.43.1/lazygit_0.43.1_linux_x86_64.tar.gz \
-    && tar zxvf lazygit*.tar.gz -C /opt \
-    && tar zxvf lazygit*.tar.gz && mv lazygit /usr/local/bin && cd /opt && rm lazygit*
-ENV PATH="/opt/cloc-2.06:$PATH"
+RUN apt-get update && apt-get install -y fzf bat fd-find silversearcher-ag cloc lazygit \
+    && apt-get clean && apt-get autoclean && rm -rf /var/lib/apt/lists/*
 
 # Install Bluespec System Verilog Compiler (bsc)
-RUN wget https://github.com/B-Lang-org/bsc/releases/download/2025.01.1/bsc-2025.01.1-ubuntu-24.04.tar.gz; \
-    mkdir /opt/bluespec; \
-    tar zxvf bsc-2025.01.1-ubuntu-24.04.tar.gz -C /opt/bluespec --strip-components=1; \
-    rm bsc-2025.01.1-ubuntu-24.04.tar.gz
-ENV PATH=/opt/bluespec/bin:$PATH
+# RUN wget https://github.com/B-Lang-org/bsc/releases/download/2025.01.1/bsc-2025.01.1-ubuntu-24.04.tar.gz; \
+    # mkdir /opt/bluespec; \
+    # tar zxvf bsc-2025.01.1-ubuntu-24.04.tar.gz -C /opt/bluespec --strip-components=1; \
+    # rm bsc-2025.01.1-ubuntu-24.04.tar.gz
+# ENV PATH=/opt/bluespec/bin:$PATH
 
 # change password of built-in ubuntu user
 RUN echo "ubuntu:1234" | chpasswd

@@ -11,7 +11,7 @@ fi
 CONTAINER_NAME_PREFIX="$1"
 CONTAINER_NAME=${CONTAINER_NAME_PREFIX}-dev-container
 # IMAGE_NAME=haouo/${CONTAINER_NAME_PREFIX}-dev-image:$(date +"%Y%m%d")
-IMAGE_NAME=ghcr.io/computer-organization-at-ncku-ee/co-docker-env:latest
+IMAGE_NAME=ghcr.io/computer-organization-at-ncku-ee/co-docker-env:arm64
 
 
 # check if the image exists, and create it if not
@@ -24,7 +24,7 @@ if ! docker image inspect "$IMAGE_NAME" >/dev/null 2>&1; then
         exit 1
     fi
 
-    docker build --platform linux/amd64 -t "$IMAGE_NAME" .
+    docker build --platform linux/arm64 -t "$IMAGE_NAME" .
     if [ $? -ne 0 ]; then
         echo "Error: Failed to build the Docker image."
         exit 1
