@@ -40,11 +40,13 @@ FROM base-image AS final
 ARG BASIC="fish sudo git vim build-essential curl wget tar unzip make cmake ccache help2man \
   gtkwave libreadline-dev x11-utils x11-apps man-db python3 python3-pip perl perl-doc \
   clangd clang-format software-properties-common valgrind unminimize feh sxiv numactl"
-ARG RUST_PLOTTERS_DEP="pkg-config libfreetype6-dev libfontconfig1-dev"
 RUN apt-get update && apt-get install -y ${BASIC} \
     && yes | unminimize \
-    && apt-add-repository ppa:maveonair/helix-editor && apt-get update && apt-get install -y helix \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
+RUN wget https://github.com/helix-editor/helix/releases/download/25.07.1/helix-25.07.1-aarch64-linux.tar.xz \
+    && tar Jxvf helix-25.07.1-aarch64-linux.tar.xz \
+    && mv helix-25.07.1-aarch64-linux /opt/helix
+ENV PATH=/opt/helix:$PATH
 
 # copy riscv-gnu-toolchain, verilator and sail into final stage image
 COPY --from=build-riscv /opt/riscv-gnu-toolchain /opt/riscv-gnu-toolchain
@@ -67,7 +69,7 @@ ENV PATH="/opt/verilator/bin:$PATH"
 ENV PATH="/opt/verible/bin:$PATH"
 
 # install useful tools for command-line
-RUN apt-get update && apt-get install -y fzf bat fd-find silversearcher-ag cloc lazygit \
+RUN apt-get update && apt-get install -y fzf bat fd-find silversearcher-ag cloc \
     && apt-get clean && apt-get autoclean && rm -rf /var/lib/apt/lists/*
 
 # Install Bluespec System Verilog Compiler (bsc)

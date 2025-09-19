@@ -48,7 +48,7 @@ elif docker ps -a --filter "name=${CONTAINER_NAME}" --filter "status=exited" | g
     docker start ${CONTAINER_NAME}; docker exec -it ${CONTAINER_NAME} /usr/bin/fish
 else
     docker run -d --net=host \\
-        --platform=linux/amd64 \\
+        --platform=linux/arm64 \\
         --env=DISPLAY=${DISPLAY} \\
         --volume=/tmp/.X11-unix:/tmp/.X11-unix:rw \\
         --volume=${VOLUME_NAME}:/home/ubuntu/workspace:rw \\
